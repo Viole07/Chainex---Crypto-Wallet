@@ -2,6 +2,9 @@
 
 # dependencies
 /node_modules
+/backend/venv/
+/venv/
+.venv/
 /.pnp
 .pnp.*
 .yarn/*

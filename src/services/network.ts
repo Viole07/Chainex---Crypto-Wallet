@@ -53,13 +53,7 @@ const ERC20_ABI = [
   'function transfer(address to, uint256 value) returns (bool)'
 ];
 
-const EXPLORER_API_URLS: Record<number, string> = {
-  1: 'https://eth.blockscout.com/api',
-  11155111: 'https://eth-sepolia.blockscout.com/api',
-  56: 'https://bsc.blockscout.com/api',
-  97: 'https://bsc-testnet.blockscout.com/api',
-  137: 'https://polygon.blockscout.com/api'
-};
+
 
 /**
  * Returns a working JsonRpcProvider by testing primary and backup RPC URLs.
@@ -262,25 +256,17 @@ export async function getTokenMetadata(
 }
 
 /**
- * Fetches transaction logs from block explorer for an address.
+ * Fetches transaction logs from block explorer for an address via our FastAPI proxy.
  */
 export async function fetchTransactionHistory(
   address: string,
   chainId: number
 ): Promise<TransactionRecord[]> {
-  const baseUrl = EXPLORER_API_URLS[chainId];
-  if (!baseUrl) return [];
-
   try {
-    const response = await axios.get(baseUrl, {
+    const response = await axios.get('/api/history', {
       params: {
-        module: 'account',
-        action: 'txlist',
         address,
-        startblock: 0,
-        endblock: 99999999,
-        sort: 'desc',
-        apikey: '' // Public fallback rate limits apply, but it works
+        chain_id: chainId
       }
     });
 
@@ -308,7 +294,7 @@ export async function fetchTransactionHistory(
       };
     });
   } catch (error) {
-    console.warn(`Failed to fetch explorer transactions for chain ${chainId}:`, error);
+    console.warn(`Failed to fetch explorer transactions for chain ${chainId} via proxy:`, error);
     return [];
   }
 }
